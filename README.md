@@ -5,7 +5,7 @@ Northwind para PostgreSQL utilizada en clase. Cubre las **12 tablas** presentes 
 con controlador, cinco vistas CRUD, navegación Bootstrap, indicadores `ViewBag` y paginación
 de cinco registros por página en todos los listados.
 
-**Repositorio público:** _(se agrega después de la publicación)_
+**Repositorio público:** https://github.com/KelvinQuezada/NorthwindIntegral
 
 ---
 
