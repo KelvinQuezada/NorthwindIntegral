@@ -12,7 +12,7 @@
     <a asp-action="Index" class="btn btn-outline-nw">← Volver a Regiones</a>
 </div>
 
-<form asp-action="Delete" asp-route-id="Model.RegionId" class="card nw-card">
+<form asp-action="Delete" asp-route-id="@Model.RegionId" class="card nw-card">
     <div class="card-header nw-card-header bg-danger-subtle">Confirme esta operación</div>
     <div class="card-body">
         <p class="text-muted">¿Está seguro de eliminar este región? La operación respeta las claves foráneas: si existen registros relacionados se mostrará un aviso.</p>

@@ -10,7 +10,7 @@
         <p class="text-muted mb-0">Líneas de pedido con clave compuesta (order_id, product_id).</p>
     </div>
     <div class="d-flex gap-2">
-        <a asp-action="Edit" asp-route-orderId="Model.OrderId" asp-route-productId="Model.ProductId" class="btn btn-nw">✎ Editar</a>
+        <a asp-action="Edit" asp-route-orderId="@Model.OrderId" asp-route-productId="@Model.ProductId" class="btn btn-nw">✎ Editar</a>
     <a asp-action="Index" class="btn btn-outline-nw">← Volver a Detalles de pedido</a>
     </div>
 </div>

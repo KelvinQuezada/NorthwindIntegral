@@ -45,9 +45,9 @@ else
                 <td>@(item.ReportsToNavigation == null ? "—" : item.ReportsToNavigation.FirstName + " " + item.ReportsToNavigation.LastName)</td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm" role="group">
-                                <a asp-action="Details" asp-route-id="item.EmployeeId" class="btn btn-outline-nw">Ver</a>
-                                <a asp-action="Edit" asp-route-id="item.EmployeeId" class="btn btn-outline-nw">Editar</a>
-                                <a asp-action="Delete" asp-route-id="item.EmployeeId" class="btn btn-outline-danger">Eliminar</a>
+                                <a asp-action="Details" asp-route-id="@item.EmployeeId" class="btn btn-outline-nw">Ver</a>
+                                <a asp-action="Edit" asp-route-id="@item.EmployeeId" class="btn btn-outline-nw">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@item.EmployeeId" class="btn btn-outline-danger">Eliminar</a>
                             </div>
                         </td>
                     </tr>
