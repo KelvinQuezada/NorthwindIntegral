@@ -1,0 +1,22 @@
+## Build results
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+.vs/
+.vscode/
+
+## Local configuration and secrets (real connection strings stay local)
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.publishsettings
+
+## Tooling / OS
+*.log
+.DS_Store
+Thumbs.db
