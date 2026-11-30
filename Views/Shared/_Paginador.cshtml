@@ -1,0 +1,37 @@
+@{
+    var pagina = (int)(ViewBag.PaginaActual ?? 1);
+    var totalPaginas = (int)(ViewBag.TotalPaginas ?? 1);
+    var totalRegistros = (int)(ViewBag.TotalRegistros ?? 0);
+    var controlador = (string)(ViewBag.Controlador ?? "");
+    var inicio = Math.Max(1, pagina - 2);
+    var fin = Math.Min(totalPaginas, inicio + 4);
+    inicio = Math.Max(1, fin - 4);
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="pagination-info">
+        <strong>Página @pagina</strong> de @totalPaginas &nbsp;·&nbsp; @totalRegistros registros en total
+    </div>
+    <nav aria-label="Navegación de páginas">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item @(pagina <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controlador" asp-action="Index" asp-route-numeroPagina="1">« Primera</a>
+            </li>
+            <li class="page-item @(pagina <= 1 ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controlador" asp-action="Index" asp-route-numeroPagina="@(pagina - 1)">‹ Anterior</a>
+            </li>
+            @for (var i = inicio; i <= fin; i++)
+            {
+                <li class="page-item @(i == pagina ? "active" : "")">
+                    <a class="page-link" asp-controller="@controlador" asp-action="Index" asp-route-numeroPagina="@i">@i</a>
+                </li>
+            }
+            <li class="page-item @(pagina >= totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controlador" asp-action="Index" asp-route-numeroPagina="@(pagina + 1)">Siguiente ›</a>
+            </li>
+            <li class="page-item @(pagina >= totalPaginas ? "disabled" : "")">
+                <a class="page-link" asp-controller="@controlador" asp-action="Index" asp-route-numeroPagina="@totalPaginas">Última »</a>
+            </li>
+        </ul>
+    </nav>
+</div>

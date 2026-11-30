@@ -1,170 +1,156 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
 
-namespace NorthwindIntegral.Controllers
+namespace NorthwindIntegral.Controllers;
+
+public class EmployeeTerritoriesController : Controller
 {
-    public class EmployeeTerritoriesController : Controller
+    private readonly NorthwindContext _context;
+
+    public EmployeeTerritoriesController(NorthwindContext context) => _context = context;
+
+    // GET: EmployeeTerritories — paginación LINQ: CountAsync → OrderBy → Skip → Take → ToListAsync
+    public async Task<IActionResult> Index(int numeroPagina = 1)
     {
-        private readonly NorthwindContext _context;
+        const int tamanoPagina = 5;
+        var totalRegistros = await _context.EmployeeTerritories.CountAsync();
+        var totalPaginas = Math.Max(1, (int)Math.Ceiling(totalRegistros / (double)tamanoPagina));
+        var pagina = Math.Clamp(numeroPagina, 1, totalPaginas);
 
-        public EmployeeTerritoriesController(NorthwindContext context)
+        var datos = await _context.EmployeeTerritories
+.Include(e => e.Employee)
+            .Include(e => e.Territory)
+            .OrderBy(e => e.EmployeeId)
+            .ThenBy(e => e.TerritoryId)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync();
+
+        ViewBag.PaginaActual = pagina;
+        ViewBag.TotalPaginas = totalPaginas;
+        ViewBag.TotalRegistros = totalRegistros;
+        ViewBag.Controlador = "EmployeeTerritories";
+        ViewBag.Titulo = "Empleado–Territorio";
+        return View(datos);
+    }
+
+    // GET: EmployeeTerritories/Details/5
+    public async Task<IActionResult> Details(short? employeeId, string? territoryId)
+    {
+        if (employeeId == null || territoryId == null) return NotFound();
+
+        var entity = await _context.EmployeeTerritories
+.Include(e => e.Employee)
+            .Include(e => e.Territory)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.EmployeeId == employeeId && m.TerritoryId == territoryId);
+        if (entity == null) return NotFound();
+        return View(entity);
+    }
+
+    // GET: EmployeeTerritories/Create
+    public IActionResult Create()
+    {
+        CargarListas();
+        return View();
+    }
+
+    // POST: EmployeeTerritories/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("EmployeeId,TerritoryId")] EmployeeTerritory entity)
+    {
+        if (ModelState.IsValid)
         {
-            _context = context;
-        }
-
-        // GET: EmployeeTerritories
-        public async Task<IActionResult> Index()
-        {
-            var northwindContext = _context.EmployeeTerritories.Include(e => e.Employee).Include(e => e.Territory);
-            return View(await northwindContext.ToListAsync());
-        }
-
-        // GET: EmployeeTerritories/Details/5
-        public async Task<IActionResult> Details(short? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var employeeTerritory = await _context.EmployeeTerritories
-                .Include(e => e.Employee)
-                .Include(e => e.Territory)
-                .FirstOrDefaultAsync(m => m.EmployeeId == id);
-            if (employeeTerritory == null)
-            {
-                return NotFound();
-            }
-
-            return View(employeeTerritory);
-        }
-
-        // GET: EmployeeTerritories/Create
-        public IActionResult Create()
-        {
-            ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId");
-            ViewData["TerritoryId"] = new SelectList(_context.Territories, "TerritoryId", "TerritoryId");
-            return View();
-        }
-
-        // POST: EmployeeTerritories/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("EmployeeId,TerritoryId")] EmployeeTerritory employeeTerritory)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(employeeTerritory);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employeeTerritory.EmployeeId);
-            ViewData["TerritoryId"] = new SelectList(_context.Territories, "TerritoryId", "TerritoryId", employeeTerritory.TerritoryId);
-            return View(employeeTerritory);
-        }
-
-        // GET: EmployeeTerritories/Edit/5
-        public async Task<IActionResult> Edit(short? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var employeeTerritory = await _context.EmployeeTerritories.FindAsync(id);
-            if (employeeTerritory == null)
-            {
-                return NotFound();
-            }
-            ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employeeTerritory.EmployeeId);
-            ViewData["TerritoryId"] = new SelectList(_context.Territories, "TerritoryId", "TerritoryId", employeeTerritory.TerritoryId);
-            return View(employeeTerritory);
-        }
-
-        // POST: EmployeeTerritories/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(short id, [Bind("EmployeeId,TerritoryId")] EmployeeTerritory employeeTerritory)
-        {
-            if (id != employeeTerritory.EmployeeId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(employeeTerritory);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!EmployeeTerritoryExists(employeeTerritory.EmployeeId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["EmployeeId"] = new SelectList(_context.Employees, "EmployeeId", "EmployeeId", employeeTerritory.EmployeeId);
-            ViewData["TerritoryId"] = new SelectList(_context.Territories, "TerritoryId", "TerritoryId", employeeTerritory.TerritoryId);
-            return View(employeeTerritory);
-        }
-
-        // GET: EmployeeTerritories/Delete/5
-        public async Task<IActionResult> Delete(short? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var employeeTerritory = await _context.EmployeeTerritories
-                .Include(e => e.Employee)
-                .Include(e => e.Territory)
-                .FirstOrDefaultAsync(m => m.EmployeeId == id);
-            if (employeeTerritory == null)
-            {
-                return NotFound();
-            }
-
-            return View(employeeTerritory);
-        }
-
-        // POST: EmployeeTerritories/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(short id)
-        {
-            var employeeTerritory = await _context.EmployeeTerritories.FindAsync(id);
-            if (employeeTerritory != null)
-            {
-                _context.EmployeeTerritories.Remove(employeeTerritory);
-            }
-
+            _context.Add(entity);
             await _context.SaveChangesAsync();
+            TempData["Success"] = "Asignación empleado-territorio creada correctamente.";
             return RedirectToAction(nameof(Index));
         }
+        CargarListas(entity);
+        return View(entity);
+    }
 
-        private bool EmployeeTerritoryExists(short id)
+    // GET: EmployeeTerritories/Edit/5
+    public async Task<IActionResult> Edit(short? employeeId, string? territoryId)
+    {
+        if (employeeId == null || territoryId == null) return NotFound();
+        var entity = await _context.EmployeeTerritories.FindAsync(new object?[] { employeeId, territoryId });
+        if (entity == null) return NotFound();
+        CargarListas(entity);
+        return View(entity);
+    }
+
+    // POST: EmployeeTerritories/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(short employeeId, string territoryId, [Bind("EmployeeId,TerritoryId")] EmployeeTerritory entity)
+    {
+            if (entity.EmployeeId != employeeId) return NotFound();
+            if (entity.TerritoryId != territoryId) return NotFound();
+        if (!ModelState.IsValid)
         {
-            return _context.EmployeeTerritories.Any(e => e.EmployeeId == id);
+        CargarListas(entity);
+            return View(entity);
         }
+        try
+        {
+            _context.Update(entity);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Cambios guardados correctamente.";
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!RegistroExiste(employeeId, territoryId)) return NotFound();
+            throw;
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    // GET: EmployeeTerritories/Delete/5
+    public async Task<IActionResult> Delete(short? employeeId, string? territoryId)
+    {
+        if (employeeId == null || territoryId == null) return NotFound();
+        var entity = await _context.EmployeeTerritories
+.Include(e => e.Employee)
+            .Include(e => e.Territory)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.EmployeeId == employeeId && m.TerritoryId == territoryId);
+        if (entity == null) return NotFound();
+        return View(entity);
+    }
+
+    // POST: EmployeeTerritories/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(short employeeId, string territoryId)
+    {
+        var entity = await _context.EmployeeTerritories.FindAsync(new object?[] { employeeId, territoryId });
+        if (entity == null) return NotFound();
+        try
+        {
+            _context.EmployeeTerritories.Remove(entity);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Registro eliminado correctamente.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "No se puede eliminar este registro: existen registros relacionados que conservan la integridad referencial.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool RegistroExiste(short employeeId, string territoryId)
+    {
+        return _context.EmployeeTerritories.Any(e => e.EmployeeId == employeeId && e.TerritoryId == territoryId);
+    }
+
+    private void CargarListas(EmployeeTerritory? entidad = null)
+    {
+        ViewData["EmployeeId"] = new SelectList(_context.Employees.OrderBy(x => x.LastName).AsEnumerable().Select(x => new { x.EmployeeId, Etiqueta = x.LastName + ", " + x.FirstName }), "EmployeeId", "Etiqueta", entidad?.EmployeeId);
+        ViewData["TerritoryId"] = new SelectList(_context.Territories.OrderBy(x => x.TerritoryDescription).AsEnumerable().Select(x => new { x.TerritoryId, Etiqueta = x.TerritoryId + " · " + x.TerritoryDescription }), "TerritoryId", "Etiqueta", entidad?.TerritoryId);
     }
 }

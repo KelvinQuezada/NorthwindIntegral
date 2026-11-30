@@ -1,8 +1,72 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Panel principal";
+    var modulos = new[]
+    {
+        new { Icono = "🏷️", Nombre = "Categorías", Tabla = "categories", Controlador = "Categories", Total = (int)ViewBag.TotalCategories },
+        new { Icono = "🧾", Nombre = "Clientes", Tabla = "customers", Controlador = "Customers", Total = (int)ViewBag.TotalCustomers },
+        new { Icono = "👤", Nombre = "Empleados", Tabla = "employees", Controlador = "Employees", Total = (int)ViewBag.TotalEmployees },
+        new { Icono = "🔗", Nombre = "Empleado–Territorio", Tabla = "employee_territories", Controlador = "EmployeeTerritories", Total = (int)ViewBag.TotalEmployeeTerritories },
+        new { Icono = "📦", Nombre = "Pedidos", Tabla = "orders", Controlador = "Orders", Total = (int)ViewBag.TotalOrders },
+        new { Icono = "📋", Nombre = "Detalles de pedido", Tabla = "order_details", Controlador = "OrderDetails", Total = (int)ViewBag.TotalOrderDetails },
+        new { Icono = "🥫", Nombre = "Productos", Tabla = "products", Controlador = "Products", Total = (int)ViewBag.TotalProducts },
+        new { Icono = "🗺️", Nombre = "Regiones", Tabla = "region", Controlador = "Regions", Total = (int)ViewBag.TotalRegions },
+        new { Icono = "🚚", Nombre = "Transportistas", Tabla = "shippers", Controlador = "Shippers", Total = (int)ViewBag.TotalShippers },
+        new { Icono = "🏭", Nombre = "Proveedores", Tabla = "suppliers", Controlador = "Suppliers", Total = (int)ViewBag.TotalSuppliers },
+        new { Icono = "📍", Nombre = "Territorios", Tabla = "territories", Controlador = "Territories", Total = (int)ViewBag.TotalTerritories },
+        new { Icono = "🇺🇸", Nombre = "Estados de EE. UU.", Tabla = "us_states", Controlador = "UsStates", Total = (int)ViewBag.TotalUsStates }
+    };
+    var granTotal = modulos.Sum(m => m.Total);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="nw-hero mb-4">
+    <div class="position-relative" style="z-index:1">
+        <div class="module-kicker text-white-50">UNIDAD 2 · APLICACIÓN DE CONEXIÓN A DATOS</div>
+        <h1 class="display-5">Northwind Integral</h1>
+        <p class="lead">Aplicación MVC construida con <strong>Database First</strong> sobre PostgreSQL: 12 tablas, 12 módulos CRUD, validaciones, navegación Bootstrap y paginación de cinco registros.</p>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <span class="badge bg-light text-dark">🗄️ PostgreSQL · EF Core 10</span>
+            <span class="badge bg-light text-dark">🌐 ASP.NET Core MVC · .NET 10</span>
+            <span class="badge bg-light text-dark">✅ CRUD en todas las tablas</span>
+            <span class="badge bg-light text-dark">📄 5 filas por página</span>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
+    <div>
+        <h2 class="h4 mb-1 fw-bold" style="color:var(--nw-navy)">Indicadores de registros</h2>
+        <span class="text-muted">Totales reales de PostgreSQL calculados con <code>CountAsync()</code></span>
+    </div>
+    <span class="badge rounded-pill" style="background:var(--nw-teal)">@granTotal registros en 12 tablas</span>
+</div>
+
+<div class="row g-3">
+@foreach (var m in modulos)
+{
+    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+        <a class="text-decoration-none" asp-controller="@m.Controlador" asp-action="Index">
+            <div class="card nw-kpi h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="nw-kpi-icon">@m.Icono</div>
+                        <span class="nw-kpi-link">Abrir →</span>
+                    </div>
+                    <div class="nw-kpi-value">@m.Total</div>
+                    <div class="nw-kpi-label mt-1">@m.Nombre</div>
+                    <div class="nw-kpi-table mt-2">tabla: @m.Tabla</div>
+                </div>
+            </div>
+        </a>
+    </div>
+}
+</div>
+
+<div class="card nw-card mt-4">
+    <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <h3 class="h6 mb-1 fw-bold" style="color:var(--nw-navy)">Recorrido sugerido</h3>
+            <p class="text-muted mb-0 small">Abra cualquier módulo desde la barra de navegación o desde una tarjeta. Cada listado permite ver, crear, editar y eliminar, con paginación y mensajes de validación.</p>
+        </div>
+        <a asp-controller="Products" asp-action="Index" class="btn btn-nw">Explorar productos →</a>
+    </div>
 </div>

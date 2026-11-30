@@ -1,35 +1,57 @@
 @model IEnumerable<NorthwindIntegral.Models.Region>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Regiones";
 }
 
-<h1>Index</h1>
+<div class="page-heading mb-4">
+    <div>
+        <div class="module-kicker">GEOGRAFÍA / REGIONS</div>
+        <h1>🗺️ Regiones</h1>
+        <p class="text-muted mb-0">Regiones geográficas usadas por los territorios.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-nw">＋ Nuevo región</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.RegionDescription)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.RegionDescription)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.RegionId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.RegionId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.RegionId">Delete</a>
-            </td>
-        </tr>
+<div class="card nw-card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table nw-table align-middle mb-0">
+                <thead>
+                    <tr>
+                <th>ID</th>
+                <th>Región</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+@if (!Model.Any())
+{
+                    <tr><td colspan="3" class="text-center py-4 text-muted">No hay registros para mostrar.</td></tr>
 }
-    </tbody>
-</table>
+else
+{
+@foreach (var item in Model)
+{
+                    <tr>
+                <td>@(item.RegionId)</td>
+                <td>@(item.RegionDescription)</td>
+                        <td class="text-end">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a asp-action="Details" asp-route-id="item.RegionId" class="btn btn-outline-nw">Ver</a>
+                                <a asp-action="Edit" asp-route-id="item.RegionId" class="btn btn-outline-nw">Editar</a>
+                                <a asp-action="Delete" asp-route-id="item.RegionId" class="btn btn-outline-danger">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+}
+}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer nw-card-footer">
+        @{ await Html.RenderPartialAsync("_Paginador"); }
+    </div>
+</div>
+<div class="mt-3">    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-nw">← Panel principal</a>
+</div>

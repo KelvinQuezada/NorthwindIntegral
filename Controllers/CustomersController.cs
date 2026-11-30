@@ -1,157 +1,141 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using NorthwindIntegral.Data;
 using NorthwindIntegral.Models;
 
-namespace NorthwindIntegral.Controllers
+namespace NorthwindIntegral.Controllers;
+
+public class CustomersController : Controller
 {
-    public class CustomersController : Controller
+    private readonly NorthwindContext _context;
+
+    public CustomersController(NorthwindContext context) => _context = context;
+
+    // GET: Customers — paginación LINQ: CountAsync → OrderBy → Skip → Take → ToListAsync
+    public async Task<IActionResult> Index(int numeroPagina = 1)
     {
-        private readonly NorthwindContext _context;
+        const int tamanoPagina = 5;
+        var totalRegistros = await _context.Customers.CountAsync();
+        var totalPaginas = Math.Max(1, (int)Math.Ceiling(totalRegistros / (double)tamanoPagina));
+        var pagina = Math.Clamp(numeroPagina, 1, totalPaginas);
 
-        public CustomersController(NorthwindContext context)
+        var datos = await _context.Customers
+
+            .OrderBy(e => e.CustomerId)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .ToListAsync();
+
+        ViewBag.PaginaActual = pagina;
+        ViewBag.TotalPaginas = totalPaginas;
+        ViewBag.TotalRegistros = totalRegistros;
+        ViewBag.Controlador = "Customers";
+        ViewBag.Titulo = "Clientes";
+        return View(datos);
+    }
+
+    // GET: Customers/Details/5
+    public async Task<IActionResult> Details(string? id)
+    {
+        if (id == null) return NotFound();
+
+        var entity = await _context.Customers
+
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.CustomerId == id);
+        if (entity == null) return NotFound();
+        return View(entity);
+    }
+
+    // GET: Customers/Create
+    public IActionResult Create()
+    {
+        return View();
+    }
+
+    // POST: Customers/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer entity)
+    {
+        if (ModelState.IsValid)
         {
-            _context = context;
-        }
-
-        // GET: Customers
-        public async Task<IActionResult> Index()
-        {
-            return View(await _context.Customers.ToListAsync());
-        }
-
-        // GET: Customers/Details/5
-        public async Task<IActionResult> Details(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var customer = await _context.Customers
-                .FirstOrDefaultAsync(m => m.CustomerId == id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
-
-            return View(customer);
-        }
-
-        // GET: Customers/Create
-        public IActionResult Create()
-        {
-            return View();
-        }
-
-        // POST: Customers/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer customer)
-        {
-            if (ModelState.IsValid)
-            {
-                _context.Add(customer);
-                await _context.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(customer);
-        }
-
-        // GET: Customers/Edit/5
-        public async Task<IActionResult> Edit(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var customer = await _context.Customers.FindAsync(id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
-            return View(customer);
-        }
-
-        // POST: Customers/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, [Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer customer)
-        {
-            if (id != customer.CustomerId)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(customer);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!CustomerExists(customer.CustomerId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(customer);
-        }
-
-        // GET: Customers/Delete/5
-        public async Task<IActionResult> Delete(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
-
-            var customer = await _context.Customers
-                .FirstOrDefaultAsync(m => m.CustomerId == id);
-            if (customer == null)
-            {
-                return NotFound();
-            }
-
-            return View(customer);
-        }
-
-        // POST: Customers/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(string id)
-        {
-            var customer = await _context.Customers.FindAsync(id);
-            if (customer != null)
-            {
-                _context.Customers.Remove(customer);
-            }
-
+            _context.Add(entity);
             await _context.SaveChangesAsync();
+            TempData["Success"] = "Cliente creada correctamente.";
             return RedirectToAction(nameof(Index));
         }
+        return View(entity);
+    }
 
-        private bool CustomerExists(string id)
+    // GET: Customers/Edit/5
+    public async Task<IActionResult> Edit(string? id)
+    {
+        if (id == null) return NotFound();
+        var entity = await _context.Customers.FindAsync(id);
+        if (entity == null) return NotFound();
+        return View(entity);
+    }
+
+    // POST: Customers/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(string id, [Bind("CustomerId,CompanyName,ContactName,ContactTitle,Address,City,Region,PostalCode,Country,Phone,Fax")] Customer entity)
+    {
+            if (entity.CustomerId != id) return NotFound();
+        if (!ModelState.IsValid)
         {
-            return _context.Customers.Any(e => e.CustomerId == id);
+            return View(entity);
         }
+        try
+        {
+            _context.Update(entity);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Cambios guardados correctamente.";
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!RegistroExiste(id)) return NotFound();
+            throw;
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    // GET: Customers/Delete/5
+    public async Task<IActionResult> Delete(string? id)
+    {
+        if (id == null) return NotFound();
+        var entity = await _context.Customers
+
+            .AsNoTracking()
+            .FirstOrDefaultAsync(m => m.CustomerId == id);
+        if (entity == null) return NotFound();
+        return View(entity);
+    }
+
+    // POST: Customers/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(string id)
+    {
+        var entity = await _context.Customers.FindAsync(id);
+        if (entity == null) return NotFound();
+        try
+        {
+            _context.Customers.Remove(entity);
+            await _context.SaveChangesAsync();
+            TempData["Success"] = "Registro eliminado correctamente.";
+        }
+        catch (DbUpdateException)
+        {
+            TempData["Error"] = "No se puede eliminar este registro: existen registros relacionados que conservan la integridad referencial.";
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    private bool RegistroExiste(string id)
+    {
+        return _context.Customers.Any(e => e.CustomerId == id);
     }
 }

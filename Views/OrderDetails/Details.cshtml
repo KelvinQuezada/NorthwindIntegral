@@ -1,48 +1,34 @@
 @model NorthwindIntegral.Models.OrderDetail
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle de detalle de pedido";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>OrderDetail</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UnitPrice)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UnitPrice)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Quantity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Quantity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Discount)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Discount)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Order)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Order.OrderId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.ProductId)
-        </dd>
-    </dl>
+<div class="page-heading mb-4">
+    <div>
+        <div class="module-kicker">VENTAS / ORDERDETAILS</div>
+        <h1>📋 Detalle de detalle de pedido</h1>
+        <p class="text-muted mb-0">Líneas de pedido con clave compuesta (order_id, product_id).</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-orderId="Model.OrderId" asp-route-productId="Model.ProductId" class="btn btn-nw">✎ Editar</a>
+    <a asp-action="Index" class="btn btn-outline-nw">← Volver a Detalles de pedido</a>
+    </div>
 </div>
-<div>
-    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
-    <a asp-action="Index">Back to List</a>
+
+<div class="card nw-card">
+    <div class="card-header nw-card-header">Datos del registro</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderId)</dt>
+        <dd class="col-sm-9">@(Model.Order == null ? "—" : "Pedido #" + Model.OrderId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProductId)</dt>
+        <dd class="col-sm-9">@(Model.Product == null ? "—" : Model.Product.ProductName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UnitPrice)</dt>
+        <dd class="col-sm-9">@(Model.UnitPrice)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Quantity)</dt>
+        <dd class="col-sm-9">@(Model.Quantity)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Discount)</dt>
+        <dd class="col-sm-9">@(Model.Discount)</dd>
+        </dl>
+    </div>
 </div>

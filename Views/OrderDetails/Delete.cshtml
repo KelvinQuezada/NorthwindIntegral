@@ -1,52 +1,36 @@
 @model NorthwindIntegral.Models.OrderDetail
-
 @{
-    ViewData["Title"] = "Delete";
+    ViewData["Title"] = "Eliminar detalle de pedido";
 }
 
-<h1>Delete</h1>
-
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>OrderDetail</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UnitPrice)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UnitPrice)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Quantity)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Quantity)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Discount)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Discount)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Order)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Order.OrderId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Product)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Product.ProductId)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="OrderId" />
-        <input type="hidden" asp-for="ProductId" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+<div class="page-heading mb-4">
+    <div>
+        <div class="module-kicker">VENTAS / ORDERDETAILS</div>
+        <h1>📋 Eliminar detalle de pedido</h1>
+        <p class="text-muted mb-0">Líneas de pedido con clave compuesta (order_id, product_id).</p>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-nw">← Volver a Detalles de pedido</a>
 </div>
+
+<form asp-action="Delete" asp-route-orderId="Model.OrderId" asp-route-productId="Model.ProductId" class="card nw-card">
+    <div class="card-header nw-card-header bg-danger-subtle">Confirme esta operación</div>
+    <div class="card-body">
+        <p class="text-muted">¿Está seguro de eliminar este detalle de pedido? La operación respeta las claves foráneas: si existen registros relacionados se mostrará un aviso.</p>
+        <dl class="row mb-0">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.OrderId)</dt>
+        <dd class="col-sm-9">@(Model.Order == null ? "—" : "Pedido #" + Model.OrderId)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.ProductId)</dt>
+        <dd class="col-sm-9">@(Model.Product == null ? "—" : Model.Product.ProductName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.UnitPrice)</dt>
+        <dd class="col-sm-9">@(Model.UnitPrice)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Quantity)</dt>
+        <dd class="col-sm-9">@(Model.Quantity)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.Discount)</dt>
+        <dd class="col-sm-9">@(Model.Discount)</dd>
+        </dl>
+    </div>
+    <div class="card-footer nw-card-footer d-flex gap-2">
+        <button type="submit" class="btn btn-danger">🗑 Eliminar definitivamente</button>
+        <a asp-action="Index" class="btn btn-outline-nw">Cancelar</a>
+    </div>
+</form>

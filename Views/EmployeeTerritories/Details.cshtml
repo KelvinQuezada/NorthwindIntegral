@@ -1,30 +1,28 @@
 @model NorthwindIntegral.Models.EmployeeTerritory
-
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Detalle de asignación empleado-territorio";
 }
 
-<h1>Details</h1>
-
-<div>
-    <h4>EmployeeTerritory</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Employee)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Employee.EmployeeId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Territory)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Territory.TerritoryId)
-        </dd>
-    </dl>
+<div class="page-heading mb-4">
+    <div>
+        <div class="module-kicker">RECURSOS HUMANOS / EMPLOYEETERRITORIES</div>
+        <h1>🔗 Detalle de asignación empleado-territorio</h1>
+        <p class="text-muted mb-0">Tabla intermedia con clave primaria compuesta (employee_id, territory_id).</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-employeeId="Model.EmployeeId" asp-route-territoryId="Model.TerritoryId" class="btn btn-nw">✎ Editar</a>
+    <a asp-action="Index" class="btn btn-outline-nw">← Volver a Empleado–Territorio</a>
+    </div>
 </div>
-<div>
-    @Html.ActionLink("Edit", "Edit", new { /* id = Model.PrimaryKey */ }) |
-    <a asp-action="Index">Back to List</a>
+
+<div class="card nw-card">
+    <div class="card-header nw-card-header">Datos del registro</div>
+    <div class="card-body">
+        <dl class="row mb-0">
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.EmployeeId)</dt>
+        <dd class="col-sm-9">@(Model.Employee == null ? "—" : Model.Employee.FirstName + " " + Model.Employee.LastName)</dd>
+        <dt class="col-sm-3">@Html.DisplayNameFor(model => model.TerritoryId)</dt>
+        <dd class="col-sm-9">@(Model.Territory == null ? "—" : Model.Territory.TerritoryId + " · " + Model.Territory.TerritoryDescription)</dd>
+        </dl>
+    </div>
 </div>
