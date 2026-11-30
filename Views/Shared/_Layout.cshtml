@@ -1,47 +1,94 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - NorthwindIntegral</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] · Northwind Integral</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/NorthwindIntegral.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">NorthwindIntegral</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg nw-navbar">
+            <div class="container-xl">
+                <a class="navbar-brand nw-brand" asp-controller="Home" asp-action="Index">
+                    <span class="nw-brand-mark">N</span>
+                    <span>NORTHWIND <strong>INTEGRAL</strong></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nwNav"
+                        aria-controls="nwNav" aria-expanded="false" aria-label="Desplegar navegación">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="collapse navbar-collapse" id="nwNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                            <a class="nav-link nw-nav-link" asp-controller="Home" asp-action="Index">🏠 Panel</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nw-nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">🏷️ Catálogo</a>
+                            <ul class="dropdown-menu nw-dropdown">
+                                <li><a class="dropdown-item" asp-controller="Categories" asp-action="Index">Categorías</a></li>
+                                <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Productos</a></li>
+                                <li><a class="dropdown-item" asp-controller="Suppliers" asp-action="Index">Proveedores</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nw-nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">📦 Ventas</a>
+                            <ul class="dropdown-menu nw-dropdown">
+                                <li><a class="dropdown-item" asp-controller="Customers" asp-action="Index">Clientes</a></li>
+                                <li><a class="dropdown-item" asp-controller="Orders" asp-action="Index">Pedidos</a></li>
+                                <li><a class="dropdown-item" asp-controller="OrderDetails" asp-action="Index">Detalles de pedido</a></li>
+                                <li><a class="dropdown-item" asp-controller="Shippers" asp-action="Index">Transportistas</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nw-nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">👥 Recursos humanos</a>
+                            <ul class="dropdown-menu nw-dropdown">
+                                <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index">Empleados</a></li>
+                                <li><a class="dropdown-item" asp-controller="EmployeeTerritories" asp-action="Index">Empleado–Territorio</a></li>
+                                <li><a class="dropdown-item" asp-controller="Territories" asp-action="Index">Territorios</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle nw-nav-link" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">🗺️ Geografía</a>
+                            <ul class="dropdown-menu nw-dropdown">
+                                <li><a class="dropdown-item" asp-controller="Regions" asp-action="Index">Regiones</a></li>
+                                <li><a class="dropdown-item" asp-controller="Territories" asp-action="Index">Territorios</a></li>
+                                <li><a class="dropdown-item" asp-controller="UsStates" asp-action="Index">Estados de EE. UU.</a></li>
+                            </ul>
                         </li>
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - NorthwindIntegral - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main role="main" class="container-xl py-4">
+        @if (TempData["Error"] is string error)
+        {
+            <div class="alert alert-danger alert-dismissible fade show nw-alert" role="alert">
+                <strong>Operación no permitida.</strong> @error
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @if (TempData["Success"] is string success)
+        {
+            <div class="alert alert-success alert-dismissible fade show nw-alert" role="alert">
+                <strong>Éxito.</strong> @success
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="nw-footer mt-5 py-4">
+        <div class="container-xl d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>UNIVERSIDAD DE LAS FUERZAS ARMADAS – ESPE · Sede Santo Domingo</span>
+            <span>Desarrollo Web para Integración de Tecnologías · Unidad 2 · ASP.NET Core MVC + PostgreSQL</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
